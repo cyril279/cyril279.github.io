@@ -1,0 +1,25 @@
+[Unit]
+Description=Family Samba Server
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=samba
+Image=ghcr.io/servercontainers/samba:smbd-only-latest
+AutoUpdate=registry
+Network=host
+
+Secret=smb_pass_cyril,type=env,target=ACCOUNT_cyril
+Secret=smb_pass_dubfam,type=env,target=ACCOUNT_dubfam
+
+EnvironmentFile=/etc/samba-container/samba.env
+
+Volume=/srv/media:/shares/media:z
+Volume=/srv/commons:/shares/commons:z
+Volume=/srv/cabinet:/shares/cabinet:z
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

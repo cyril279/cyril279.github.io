@@ -95,108 +95,11 @@ Secret=immich_db_pass,type=env,target=POSTGRES_PASSWORD
 ## Configs (Working):
 [Jellyfin](https://github.com/cyril279/cyril279.github.io/blob/master/configs/jellyfin.container)  
 
-[Samba](https://github.com/cyril279/cyril279.github.io/blob/master/configs/samba.container)
+[Samba](https://github.com/cyril279/cyril279.github.io/blob/master/configs/samba)
 
 [Transmission](https://github.com/cyril279/cyril279.github.io/blob/master/configs/transmission.container)  
 
 [immich-pod](https://github.com/cyril279/cyril279.github.io/tree/master/configs/immich)  
 ```sh
 printf 'password' | podman secret create immich_db_pass -
-```
-
-## Configs (unconfirmed):
-
-### Samba:Server Containers
-Config straight from Bazzite!  (but looks to be missing some bits)  
-https://docs.bazzite.gg/Installing_and_Managing_Software/Quadlet/?h=samba#samba-server  
-```ini
-[Container]
-ContainerName=samba
-Environment=ACCOUNT_username=password
-Environment=UID_username=1011
-#Environment=GROUPS_username=users
-# Protected share with write access
-Environment="SAMBA_VOLUME_CONFIG_dublife=[DubLife]; path=/srv; valid users = username; guest ok = no; read only = no; browseable = yes"
-# Open share with readonly access
-Environment="SAMBA_VOLUME_CONFIG_media=[Media Share]; path=/srv/media; guest ok = yes; read only = no; browseable = yes"
-Image=ghcr.io/servercontainers/samba:smbd-only-latest
-AutoUpdate=registry
-Network=host
-Volume=/path/to/protected:/shares/dublife:z
-Volume=/path/to/guest:/shares/media:z
-
-# Remove if you don't want autostart
-[Install]
-WantedBy=default.target
-```
-https://hub.docker.com/r/servercontainers/samba #for info only, use below to actually pull image  
-docker pull ghcr.io/servercontainers/samba:latest  
-```yml
-  samba:
-    image: docker.io/servercontainers/samba:latest
-    container_name: samba
-    restart: unless-stopped
-    # user: samba
-    # network_mode: host
-    # hostname: smb-server
-    environment:
-      ACCOUNT_samba: test
-      UID_samba: 1000
-      SAMBA_GLOBAL_STANZA: vfs objects = catia fruit streams_xattr
-      SAMBA_VOLUME_CONFIG_shared_home: |
-        [home];
-        path=/shares/home
-        valid users = samba
-        browsable = yes
-        writeable = yes 
-```
-
-### Samba:dockurr
-dockurr is recently updated & well regarded  
-https://hub.docker.com/r/dockurr/samba  
-search.brave.com:dockur samba example  
-Quadlet:  
-`docker pull dockurr/samba:latest`  
-
-```ini
-# ~/.config/containers/systemd/samba.container
-#https://hub.docker.com/r/dockurr/samba
-
-[Unit]
-Description=Samba SMB Server
-
-[Container]
-ContainerName=samba
-Image=docker.io/dockurr/samba
-PublishPort=445:445
-Volume=/path/to/local/data:/storage
-Environment=USER=samba
-Environment=PASS=secret
-Environment=NAME=Media
-Network=host
-# Note: If using default bridge network, ensure port mapping is correct
-# and no conflicting services are on port 445.
-
-[Install]
-WantedBy=default.target   
-```
-
-docker-compose:  
-```yml
-services:
-  samba:
-    image: dockurr/samba
-    container_name: samba
-    environment:
-      NAME: "Data"
-      USER: "samba"
-      PASS: "secret"
-      RW: true
-      UID: 1000
-      GID: 1000
-    ports:
-      - 445:445
-    volumes:
-      - ./samba:/storage
-    restart: always   
 ```
